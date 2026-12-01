@@ -47,7 +47,7 @@ $button-font-size: 0.9rem;
   button {
     position: relative;
     overflow: visible;
-    background-color: white;
+    background-color: red;
     color: black;
     font-size: $button-font-size;
     border-radius: $button-height;
@@ -67,6 +67,15 @@ $button-font-size: 0.9rem;
       font-size: 18px;
       width: 18px;
       height: 18px;
+    }
+  }
+
+  .cart-add-btn {
+    background-color: blue;
+    padding: 0px;
+
+    mat-icon {
+      margin: 0px;
     }
   }
 }

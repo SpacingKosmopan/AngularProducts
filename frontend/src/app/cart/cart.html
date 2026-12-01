@@ -12,13 +12,19 @@
           </div>
 
           <div class="cart-product-actions">
-            <button mat-flat-button (click)="addProduct(product.data)" data-testid="add-btn">
+            <button
+              mat-flat-button
+              (click)="addProduct(product.data)"
+              data-testid="add-btn"
+              class="cart-add-btn"
+            >
               <mat-icon>add</mat-icon>
             </button>
             <button
               mat-flat-button
               (click)="removeProduct(product.data.id)"
               data-testid="remove-btn"
+              class="cart-remove-btn"
             >
               <mat-icon>remove</mat-icon>
             </button>
