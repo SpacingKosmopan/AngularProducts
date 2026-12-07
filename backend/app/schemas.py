@@ -1,28 +1,26 @@
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal, Optional
 
 class ProductCreate(BaseModel): # POST body
     name: str
     price: float
-    image_src: str
+    image_src: Optional[str] = None
     description: str
     reviews: list[Review] = []
 
 class Product(ProductCreate): # response + wygenerowane id przez bazę danych
     id: int
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class OrderCreate(BaseModel):
     customer_id: int
     date: str
-    cart: list[OrderItem] = []
+    cart: list[OrderItem] 
     payment_method: str
 
 class Order(OrderCreate):
     id: int
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class OrderItemCreate(BaseModel):
     product_id: int
@@ -31,8 +29,7 @@ class OrderItemCreate(BaseModel):
 
 class OrderItem(OrderItemCreate):
     id: int
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class Review(BaseModel):
     id: int
@@ -48,5 +45,4 @@ class CustomerCreate(BaseModel):
 
 class Customer(CustomerCreate):
     id: int
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

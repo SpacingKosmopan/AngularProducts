@@ -1,3 +1,31 @@
+# Schema
+
+```mermaid
+classDiagram
+    class Student {
+        +number id
+        +string firstName
+        +string lastName
+        +getGrades()
+        +getAttendance()
+    }
+
+    class Grade {
+        +number id
+        +number value
+        +string comment
+    }
+
+    class SchoolClass {
+        +number id
+        +string name
+        +getStudents()
+    }
+
+    SchoolClass "1" --> "*" Student
+    Student "1" --* "*" Grade
+```
+
 # ProjectSklep
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.0.
