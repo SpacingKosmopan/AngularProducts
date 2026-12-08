@@ -10,6 +10,14 @@ class ProductIn(BaseModel):
     description: str = Field(min_length=1)
     reviews: list[Review] = Field()
 
+class ProductOut(BaseModel):
+    id: int
+    name: str
+    price: float
+    image_src: Optional[str] = Field(alias="imageSrc")
+    description: str
+    reviews: list[Review]
+
 class OrderIn(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 

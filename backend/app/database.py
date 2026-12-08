@@ -1,22 +1,7 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
-from pydantic_settings import BaseSettings
-from pathlib import Path
+import psycopg
+from psycopg.rows import tuple_row
 
-class Settings(BaseSettings):
-    database_url: str = "postgresql+psycopg2://appuser:zaq1%40WSX;@localhost:5432/shopappdb"
-    class Config:
-        env_file = ".env"
+from app.config import DATABASE_URL
 
-settings = Settings()
-engine = create_engine(settings.database_url)
-SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
-Base = declarative_base()
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
+def connect() -> psycopg.Connection:
+    return psycopg.connect(DATABASE_URL, row_factory=tuple_row)
