@@ -1,13 +1,13 @@
 # Angular (project-sklep/.gitignore handles its own, but this is a safety net)
 project-sklep/node_modules/
 project-sklep/dist/
+.angular/
 
 # Python / FastAPI (backend/)
-backend/venv/
-backend/__pycache__/
-backend/app/__pycache__/
-backend/app/routers/__pycache__/
-backend/*.pyc
+**/.venv/
+**/venv/
+__pycache__/
+*.py[cod]
 backend/.env
 
 # Docker

@@ -11,7 +11,7 @@ def _to_product(row: dict) -> ProductOut:
         name=row["name"],
         price=float(row["price"]),
         description=row["description"],
-        imageSrc=row["image_url"],
+        image_src=row["image_url"],
     )
 
 
