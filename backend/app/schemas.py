@@ -16,7 +16,7 @@ class ProductOut(BaseModel):
     price: float
     image_src: Optional[str] = Field(alias="imageSrc")
     description: str
-    reviews: list[Review]
+    reviews: list[Review] = Field(default_factory=list)
 
 class OrderIn(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
