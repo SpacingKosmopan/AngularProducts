@@ -2,23 +2,24 @@ from typing import Any, Optional
 
 import psycopg
 
-from app.schemas import ProductOut
+from app.schemas import OrderIn, OrderOut
 
-def _to_product(row: dict[str, Any]) -> ProductOut:
-    return ProductOut(
+def _to_order(row: dict[str, Any]) -> OrderOut:
+    return OrderOut(
         id=row["id"],
-        name=row["name"],
-        price=float(row["price"]),
-        description=row["description"],
-        imageSrc=row["image_src"],
+        customer=row["customer"],
+        payment_method=row["payment_method"],
+        cart=row["cart"],
+        date=row["date"],
     )
 
-def list_products(conn: psycopg.Connection[dict[str, Any]]) -> list[ProductOut]:
-    rows = conn.execute("SELECT * FROM products ORDER BY id").fetchall()
-    return [_to_product(r) for r in rows]
-
-def get_product(
-    conn: psycopg.Connection[dict[str, Any]], product_id: int
-) -> Optional[ProductOut]:
-    row = conn.execute("SELECT * FROM products WHERE id = %s", (product_id,)).fetchone()
-    return _to_product(row) if row else None
+def create_order(conn: psycopg.Connection[dict[str, Any]], order_in: OrderIn) -> OrderOut:
+    row = conn.execute(
+        """
+        INSERT INTO orders (customer, payment_method, cart, date)
+        VALUES (%s, %s, %s, %s)
+        RETURNING *
+        """,
+        (order_in.customer, order_in.payment_method, order_in.cart, order_in.date),
+    ).fetchone()
+    return _to_order(row)
