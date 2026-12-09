@@ -13,6 +13,16 @@ def _to_order(row: dict[str, Any]) -> OrderOut:
         date=row["date"],
     )
 
+def list_orders(conn: psycopg.Connection[dict[str, Any]]) -> list[OrderOut]:
+    rows = conn.execute("SELECT * FROM orders ORDER BY id").fetchall()
+    return [_to_order(r) for r in rows]
+
+def get_order(
+    conn: psycopg.Connection[dict[str, Any]], order_id: int
+) -> Optional[OrderOut]:
+    row = conn.execute("SELECT * FROM orders WHERE id = %s", (order_id,)).fetchone()
+    return _to_order(row) if row else None
+
 def create_order(conn: psycopg.Connection[dict[str, Any]], order_in: OrderIn) -> OrderOut:
     row = conn.execute(
         """
@@ -20,6 +30,15 @@ def create_order(conn: psycopg.Connection[dict[str, Any]], order_in: OrderIn) ->
         VALUES (%s, %s, %s, %s)
         RETURNING *
         """,
-        (order_in.customer, order_in.payment_method, order_in.cart, order_in.date),
+        (
+            psycopg.types.json.Jsonb(order_in.customer.model_dump(by_alias=True)),
+            order_in.payment_method,
+            psycopg.types.json.Jsonb(
+                [item.model_dump(by_alias=True) for item in order_in.cart]
+            ),
+            order_in.date,
+        ),
     ).fetchone()
+    if row is None:
+        raise RuntimeError("Creating the order returned no row")
     return _to_order(row)

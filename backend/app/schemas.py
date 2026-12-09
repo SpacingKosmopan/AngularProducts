@@ -21,7 +21,13 @@ class ProductOut(BaseModel):
 class OrderIn(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    customer: CustomerIn = Field()
+    first_name: str = Field(alias="firstName", min_length=1)
+    last_name: str = Field(alias="lastName", min_length=1)
+    address: str = Field(min_length=1)
+    postal_code: str = Field(alias="postalCode", pattern=r"^\d{2}-\d{3}$")
+    city: str = Field(min_length=1)
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+.[^@\s]+$")
+
     payment_method: Literal["blik", "card"] = Field(alias="paymentMethod")
     cart: list[OrderItemIn] = Field(min_length=1)
     date: str = Field()
@@ -30,12 +36,10 @@ class OrderOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: int
-    customer: CustomerIn
     payment_method: Literal["blik", "card"] = Field(serialization_alias="paymentMethod")
     cart: list[OrderItemIn] = Field(min_length=1)
     date: str
 
-class CustomerIn(BaseModel):
     first_name: str = Field(alias="firstName", min_length=1)
     last_name: str = Field(alias="lastName", min_length=1)
     address: str = Field(min_length=1)
