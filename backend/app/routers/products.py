@@ -6,12 +6,10 @@ from app.schemas import ProductOut
 
 router = APIRouter(prefix="/products", tags=["products"])
 
-
 @router.get("")
 def list_products() -> list[ProductOut]:
     with connect() as conn:
         return repo.list_products(conn)
-
 
 @router.get("/{product_id}")
 def get_product(product_id: int) -> ProductOut:

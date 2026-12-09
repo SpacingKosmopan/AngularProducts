@@ -10,7 +10,7 @@ def _to_product(row: dict[str, Any]) -> ProductOut:
         name=row["name"],
         price=float(row["price"]),
         description=row["description"],
-        imageSrc=row["image_url"],
+        imageSrc=row["image_src"],
     )
 
 def list_products(conn: psycopg.Connection[dict[str, Any]]) -> list[ProductOut]:
