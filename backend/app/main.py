@@ -16,4 +16,4 @@ app.include_router(products.router)
 
 @app.get("/")
 def root():
-    return {"message": "Witaj w API sklepu z elektroniką!"}
+    return {"message": "DAYUMN IT WORKS!!!"}

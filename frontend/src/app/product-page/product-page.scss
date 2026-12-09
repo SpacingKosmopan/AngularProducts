@@ -17,13 +17,24 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
+
+  lib-ngx-image-zoom {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: 480px;
+  }
 }
 
-.product-image img {
+:host ::ng-deep .product-image .ngxImageZoomContainer {
+  width: 100% !important;
+  height: 480px !important;
+}
+
+:host ::ng-deep .product-image .ngxImageZoomThumbnail {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 650px;
+  height: 100%;
   object-fit: contain;
 }
 

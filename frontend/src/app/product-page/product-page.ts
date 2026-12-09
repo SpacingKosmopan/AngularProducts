@@ -6,6 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { of, switchMap } from 'rxjs';
 
 import { NgxImageZoomModule } from 'ngx-image-zoom';
 
@@ -22,24 +24,25 @@ export class ProductPage {
 
   zoomed = false;
 
-  product = this.getCurrentProductInfo();
+  product = toSignal(
+    this.route.queryParamMap.pipe(
+      switchMap((params) => {
+        const id = params.get('product_id');
+        return id ? this.productsService.getProduct(Number(id)) : of(undefined);
+      }),
+    ),
+  );
 
   avgReview = computed(() => {
-    const reviews = this.product?.reviews;
+    const reviews = this.product()?.reviews;
     if (!reviews || reviews.length === 0) return 0;
-
-    const sum = reviews.reduce((acc, review) => acc + review.value, 0);
-    return (sum / reviews.length).toFixed(1); // Zwraca np. 4.5
+    const sum = reviews.reduce((acc, r) => acc + r.value, 0);
+    return (sum / reviews.length).toFixed(1);
   });
 
-  getCurrentProductInfo() {
-    const productIdString = this.route.snapshot.queryParamMap.get('product_id');
-    const productId = productIdString ? Number(productIdString) : undefined;
-    return productId !== undefined ? this.productsService.getProduct(productId) : undefined;
-  }
-
   addThisToCart() {
-    if (this.product === undefined) {
+    let prod = this.product();
+    if (prod === undefined) {
       this.snackBar.open('Ta czynność się nie powiodła', 'OK', {
         duration: 2000,
         horizontalPosition: 'right',
@@ -47,7 +50,7 @@ export class ProductPage {
       });
       return;
     }
-    this.productsService.addProduct(this.product);
+    this.productsService.addProduct(prod);
 
     this.snackBar.open('Dodano do koszyka', '', {
       duration: 2000,

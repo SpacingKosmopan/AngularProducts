@@ -1,23 +1,25 @@
-@if (product) {
+@let prod = product();
+@if (prod) {
   <mat-card class="main-product-card">
     <div class="product-layout">
       <div class="product-image">
         <lib-ngx-image-zoom
-          [thumbImage]="product.imageSrc"
-          [fullImage]="product.imageSrc"
+          [thumbImage]="'assets/images/' + prod.imageSrc"
+          [fullImage]="'assets/images/' + prod.imageSrc"
           alt="Zdjęcie produktu"
           [magnification]="2"
           [enableScrollZoom]="true"
+          [minZoomRatio]="-1"
           [maxZoomRatio]="5"
         />
       </div>
 
       <div class="product-details">
-        <h1 class="product-title">{{ product.name }}</h1>
+        <h1 class="product-title">{{ prod.name }}</h1>
 
-        <p class="product-description">{{ product.description }}</p>
+        <p class="product-description">{{ prod.description }}</p>
 
-        <p class="product-price">{{ product.price }} zł</p>
+        <p class="product-price">{{ prod.price }} zł</p>
 
         <p class="product-review-grade">{{ avgReview() }} <mat-icon>star-fill</mat-icon></p>
 
@@ -32,10 +34,10 @@
 
   <h2>Oceny</h2>
 
-  @if (product.reviews && product.reviews.length > 0) {
+  @if (prod.reviews && prod.reviews.length > 0) {
     <mat-card style="margin-top: 16px">
       <mat-list class="product-material-list">
-        @for (review of product.reviews; track review.id) {
+        @for (review of prod.reviews; track review.id) {
           <mat-list-item class="product-list-item">
             <p class="review-row">
               <span class="review-value"> <mat-icon>star-fill</mat-icon> {{ review.value }} </span>
