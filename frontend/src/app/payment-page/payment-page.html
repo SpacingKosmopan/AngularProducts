@@ -3,14 +3,18 @@
   <h3>Podsumowanie transakcji</h3>
 
   <p>
-    {{ order.customer }}, {{ order.adress }},
-    {{ order.paymentMetod }}
+    {{ order.firstName }} {{ order.lastName }}, {{ order.address }}, {{ order.postalCode }}
+    {{ order.city }}, {{ order.paymentMethod }}
   </p>
 
   <mat-list>
-    @for (product of order.cart; track product.data.id) {
+    @for (item of order.cart; track item.productId) {
       <mat-list-item>
-        {{ product.data.name }} {{ product.amount }}x - {{ product.data.price * product.amount }}zł
+        @if (getProduct(item.productId); as product) {
+          {{ product.name }} {{ item.quantity }}x - {{ product.price * item.quantity }}zł
+        } @else {
+          Produkt #{{ item.productId }} {{ item.quantity }}x
+        }
       </mat-list-item>
     }
   </mat-list>

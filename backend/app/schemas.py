@@ -28,7 +28,7 @@ class OrderIn(BaseModel):
     city: str = Field(min_length=1)
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+.[^@\s]+$")
 
-    payment_method: Literal["blik", "card"] = Field(alias="paymentMethod")
+    payment_method: Literal["blik", "on_delivery", "bank_account"] = Field(alias="paymentMethod")
     cart: list[OrderItemIn] = Field(min_length=1)
     date: str = Field()
 
@@ -36,7 +36,9 @@ class OrderOut(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     id: int
-    payment_method: Literal["blik", "card"] = Field(serialization_alias="paymentMethod")
+    payment_method: Literal["blik", "bank_account", "on_delivery", "card"] = Field(
+        serialization_alias="paymentMethod"
+    )
     cart: list[OrderItemIn] = Field(min_length=1)
     date: str
 

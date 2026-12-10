@@ -59,11 +59,22 @@ export class PayingPage implements AfterViewInit {
   router = inject(Router);
 
   paymentForm = new FormGroup({
-    name: new FormControl('', Validators.required),
-    email: new FormControl('', [Validators.required, Validators.email]),
-    phone: new FormControl('', Validators.required),
-    adress: new FormControl('', Validators.required),
-    payment: new FormControl(PaymentMethod.ON_DELIVERY, Validators.required),
+    firstName: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    lastName: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    address: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    postalCode: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/^\d{2}-\d{3}$/)],
+    }),
+    city: new FormControl('', { nonNullable: true, validators: Validators.required }),
+    payment: new FormControl(PaymentMethod.ON_DELIVERY, {
+      nonNullable: true,
+      validators: Validators.required,
+    }),
     blikCode: new FormControl('', Validators.pattern(/^\d{6}$/)),
     bankAccountNumber: new FormControl('', Validators.pattern(/^\d{26}$/)),
   });
@@ -73,7 +84,10 @@ export class PayingPage implements AfterViewInit {
   errorChancePercent = 10;
 
   handleSubmit() {
-    console.log(this.paymentForm.value);
+    if (this.paymentForm.invalid) {
+      this.paymentForm.markAllAsTouched();
+      return;
+    }
 
     const randomLoadingTime = Math.floor(
       Math.random() * (this.loadingTimeRange.max - this.loadingTimeRange.min + 1) +
@@ -118,30 +132,46 @@ export class PayingPage implements AfterViewInit {
     this.paymentProcess.set(true);
 
     setTimeout(() => {
-      this.paymentProcess.set(false);
-
       if (randomErrorChance < this.errorChancePercent) {
+        this.paymentProcess.set(false);
         this.snackBar.open('Wystąpił błąd', '', {
           duration: 5000,
           horizontalPosition: 'right',
           verticalPosition: 'bottom',
         });
       } else {
-        const orderId = this.productsService.placeOrder({
-          customer: this.paymentForm.value.name || '',
-          adress: this.paymentForm.value.adress || '',
-          phone: this.paymentForm.value.phone || '',
-          email: this.paymentForm.value.email || '',
-          date: new Date().toISOString(),
-          cart:
-            this.productsService.getCart().map(({ data, amount }) => ({
-              data,
-              amount,
-            })) || [],
-          paymentMetod: this.paymentForm.value.payment || PaymentMethod.ON_DELIVERY,
-        });
-
-        this.router.navigate([`/payment`], { queryParams: { 'order-id': orderId } });
+        const formValue = this.paymentForm.getRawValue();
+        this.productsService
+          .placeOrder({
+            firstName: formValue.firstName,
+            lastName: formValue.lastName,
+            address: formValue.address,
+            postalCode: formValue.postalCode,
+            city: formValue.city,
+            email: formValue.email,
+            date: new Date().toISOString(),
+            cart: this.productsService.getCart().map(({ data, amount }) => ({
+              productId: data.id,
+              quantity: amount,
+            })),
+            paymentMethod: formValue.payment,
+          })
+          .subscribe({
+            next: (order) => {
+              this.paymentProcess.set(false);
+              this.router.navigate(['/payment'], {
+                queryParams: { 'order-id': order.id },
+              });
+            },
+            error: () => {
+              this.paymentProcess.set(false);
+              this.snackBar.open('Nie udało się złożyć zamówienia. Spróbuj ponownie.', '', {
+                duration: 5000,
+                horizontalPosition: 'right',
+                verticalPosition: 'bottom',
+              });
+            },
+          });
       }
     }, randomLoadingTime);
   }

@@ -1,21 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { PaymentPage } from './payment-page';
 import { ProductService } from '../products.service';
-import { PaymentMethod, Order } from '../products.service';
+import { Order } from '../products.service';
+import { of } from 'rxjs';
+
+import { PaymentMethod } from '../products.service';
 
 describe('PaymentPage', () => {
   let component: PaymentPage;
   let fixture: ComponentFixture<PaymentPage>;
 
   const mockOrder: Order = {
-    customer: 'Test',
-    adress: 'Test St.',
-    phone: '123',
+    id: 1,
+    firstName: 'Test',
+    lastName: 'User',
+    address: 'Test St.',
+    postalCode: '00-000',
+    city: 'Test City',
     email: 'test@test.com',
     date: '2025-01-01',
     cart: [],
-    paymentMetod: PaymentMethod.ON_DELIVERY,
+    paymentMethod: PaymentMethod.ON_DELIVERY,
   };
 
   beforeEach(async () => {
@@ -34,7 +41,11 @@ describe('PaymentPage', () => {
         },
         {
           provide: ProductService,
-          useValue: { getOrder: () => mockOrder },
+          useValue: { getOrder: () => of(mockOrder), getProducts: () => of([]) },
+        },
+        {
+          provide: MatSnackBar,
+          useValue: { open: vi.fn() },
         },
       ],
     }).compileComponents();

@@ -1,16 +1,22 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { Product } from './ProductType';
 
-export interface Order {
-  customer: string;
-  adress: string;
-  phone: string;
+export interface OrderRequest {
+  firstName: string;
+  lastName: string;
+  address: string;
+  postalCode: string;
+  city: string;
   email: string;
   date: string;
-  cart: { data: Product; amount: number }[];
-  paymentMetod: PaymentMethod;
+  cart: { productId: number; quantity: number }[];
+  paymentMethod: PaymentMethod;
+}
+
+export interface Order extends OrderRequest {
+  id: number;
 }
 
 export interface Review {
@@ -102,23 +108,17 @@ export class ProductService {
     );
   }
 
-  placedOrders: { id: number; data: Order }[] = [];
-
-  nextOrderId = 0;
-
-  getOrders() {
-    return this.placedOrders;
+  getOrders(): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.baseUrl}/orders`);
   }
 
-  placeOrder(data: Order) {
-    this.placedOrders.push({ id: this.nextOrderId, data: data });
-    this.nextOrderId++;
-    this.cart.set([]);
-    return this.nextOrderId - 1;
+  placeOrder(data: OrderRequest): Observable<Order> {
+    return this.http.post<Order>(`${this.baseUrl}/orders`, data).pipe(
+      tap(() => this.cart.set([])),
+    );
   }
 
-  getOrder(id: number) {
-    console.log({ order: this.placedOrders[id] });
-    return this.placedOrders[id];
+  getOrder(id: number): Observable<Order> {
+    return this.http.get<Order>(`${this.baseUrl}/orders/${id}`);
   }
 }

@@ -13,8 +13,12 @@
 
   <form [formGroup]="paymentForm" (ngSubmit)="handleSubmit()" class="payment-form" novalidate>
     <mat-form-field class="form-input-field">
-      <mat-label>Imię i nazwisko</mat-label>
-      <input matInput type="text" formControlName="name" />
+      <mat-label>Imię</mat-label>
+      <input matInput type="text" formControlName="firstName" />
+    </mat-form-field>
+    <mat-form-field class="form-input-field">
+      <mat-label>Nazwisko</mat-label>
+      <input matInput type="text" formControlName="lastName" />
     </mat-form-field>
     <mat-form-field class="form-input-field">
       <mat-label>E-Mail</mat-label><input matInput type="text" formControlName="email" />
@@ -23,11 +27,19 @@
       }
     </mat-form-field>
     <mat-form-field class="form-input-field">
-      <mat-label>Telefon kontaktowy</mat-label
-      ><input matInput type="text" formControlName="phone" />
+      <mat-label>Adres</mat-label>
+      <input matInput type="text" formControlName="address" />
     </mat-form-field>
     <mat-form-field class="form-input-field">
-      <mat-label>Adres wysyłki</mat-label><input matInput type="text" formControlName="adress" />
+      <mat-label>Kod pocztowy (00-000)</mat-label>
+      <input matInput type="text" formControlName="postalCode" />
+      @if (paymentForm.get('postalCode')?.hasError('pattern')) {
+        <mat-error>Podaj kod pocztowy w formacie 00-000</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field class="form-input-field">
+      <mat-label>Miasto</mat-label>
+      <input matInput type="text" formControlName="city" />
     </mat-form-field>
     <mat-radio-group class="form-input-field" label="Płatność" formControlName="payment">
       <mat-radio-button value="blik">BLIK</mat-radio-button>
@@ -46,7 +58,6 @@
         ><input matInput type="text" formControlName="bankAccountNumber" />
       </mat-form-field>
     }
-
     <button
       mat-raised-button
       color="primary"

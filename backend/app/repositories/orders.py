@@ -7,10 +7,15 @@ from app.schemas import OrderIn, OrderOut
 def _to_order(row: dict[str, Any]) -> OrderOut:
     return OrderOut(
         id=row["id"],
-        customer=row["customer"],
         payment_method=row["payment_method"],
         cart=row["cart"],
         date=row["date"],
+        firstName=row["first_name"],
+        lastName=row["last_name"],
+        postalCode=row["postal_code"],
+        city=row["city"],
+        email=row["email"],
+        address=row["address"],
     )
 
 def list_orders(conn: psycopg.Connection[dict[str, Any]]) -> list[OrderOut]:
@@ -26,12 +31,19 @@ def get_order(
 def create_order(conn: psycopg.Connection[dict[str, Any]], order_in: OrderIn) -> OrderOut:
     row = conn.execute(
         """
-        INSERT INTO orders (customer, payment_method, cart, date)
-        VALUES (%s, %s, %s, %s)
+        INSERT INTO orders
+            (first_name, last_name, postal_code, city, email, address,
+             payment_method, cart, date)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING *
         """,
         (
-            psycopg.types.json.Jsonb(order_in.customer.model_dump(by_alias=True)),
+            order_in.first_name,
+            order_in.last_name,
+            order_in.postal_code,
+            order_in.city,
+            order_in.email,
+            order_in.address,
             order_in.payment_method,
             psycopg.types.json.Jsonb(
                 [item.model_dump(by_alias=True) for item in order_in.cart]

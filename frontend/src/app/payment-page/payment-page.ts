@@ -1,6 +1,8 @@
-import { Component, inject, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ProductService } from '../products.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Order, ProductService } from '../products.service';
+import { Product } from '../ProductType';
 import { MatListModule } from '@angular/material/list';
 import { RouterLink, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,18 +14,46 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './payment-page.scss',
   templateUrl: './payment-page.html',
 })
-export class PaymentPage implements AfterViewInit {
+export class PaymentPage implements OnInit {
   route = inject(ActivatedRoute);
   productsService = inject(ProductService);
   router = inject(Router);
+  snackBar = inject(MatSnackBar);
 
-  orderIdString = this.route.snapshot.queryParamMap.get('order-id');
-  orderId = this.orderIdString ? Number(this.orderIdString) : undefined;
-  order = this.orderId !== undefined ? this.productsService.getOrder(this.orderId).data : undefined;
+  order?: Order;
+  products: Product[] = [];
 
-  ngAfterViewInit() {
-    if (this.order === undefined) {
-      this.router.navigate([`/products`]);
+  ngOnInit() {
+    const orderIdString = this.route.snapshot.queryParamMap.get('order-id');
+    const orderId = orderIdString ? Number(orderIdString) : NaN;
+
+    if (!Number.isInteger(orderId) || orderId < 0) {
+      this.router.navigate(['/products']);
+      return;
     }
+
+    this.productsService.getOrder(orderId).subscribe({
+      next: (order) => {
+        this.order = order;
+      },
+      error: () => this.router.navigate(['/products']),
+    });
+
+    this.productsService.getProducts().subscribe({
+      next: (products) => {
+        this.products = products;
+      },
+      error: () => {
+        this.snackBar.open('Nie udało się pobrać szczegółów produktów.', 'OK', {
+          duration: 5000,
+          horizontalPosition: 'right',
+          verticalPosition: 'bottom',
+        });
+      },
+    });
+  }
+
+  getProduct(id: number): Product | undefined {
+    return this.products.find((product) => product.id === id);
   }
 }
